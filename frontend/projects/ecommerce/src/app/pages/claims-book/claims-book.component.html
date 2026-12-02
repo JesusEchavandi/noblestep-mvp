@@ -1,0 +1,152 @@
+<div class="claims-page">
+  <div class="container">
+
+    <!-- Header obligatorio INDECOPI -->
+    <div class="claims-header">
+      <h1>📋 Libro de Reclamaciones</h1>
+      <p class="legal-ref">Conforme a lo establecido en el Código de Protección y Defensa del Consumidor (Ley N° 29571) y el D.S. 011-2011-PCM</p>
+      <div class="company-info">
+        @if (negocio.razonSocial) { <p><strong>Razón social:</strong> {{ negocio.razonSocial }}</p> }
+        @if (negocio.ruc) { <p><strong>RUC:</strong> {{ negocio.ruc }}</p> }
+        @if (negocio.direccion) { <p><strong>Dirección:</strong> {{ negocio.direccion }}</p> }
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    @if (!enviado) {
+      <form (ngSubmit)="enviarReclamacion()" class="claims-form">
+        <!-- Sección 1: Datos del consumidor -->
+        <fieldset>
+          <legend>1. Identificación del Consumidor</legend>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="claims-book-campo-1">Tipo de documento *</label>
+              <select id="claims-book-campo-1" [(ngModel)]="reclamacion.tipoDocumento" name="tipoDoc">
+                <option value="DNI">DNI</option>
+                <option value="CE">Carné de Extranjería</option>
+                <option value="PASAPORTE">Pasaporte</option>
+                <option value="RUC">RUC</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="claims-book-campo-2">Número de documento *</label>
+              <input id="claims-book-campo-2" type="text" [(ngModel)]="reclamacion.numeroDocumento" name="numDoc" required maxlength="15" placeholder="Ej: 12345678">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="claims-book-campo-3">Nombres *</label>
+              <input id="claims-book-campo-3" type="text" [(ngModel)]="reclamacion.nombres" name="nombres" required placeholder="Tus nombres">
+            </div>
+            <div class="form-group">
+              <label for="claims-book-campo-4">Apellidos *</label>
+              <input id="claims-book-campo-4" type="text" [(ngModel)]="reclamacion.apellidos" name="apellidos" required placeholder="Tus apellidos">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="claims-book-campo-5">Correo electrónico *</label>
+              <input id="claims-book-campo-5" type="email" [(ngModel)]="reclamacion.correo" name="correo" required placeholder="correo@ejemplo.com">
+            </div>
+            <div class="form-group">
+              <label for="claims-book-campo-6">Teléfono</label>
+              <input id="claims-book-campo-6" type="tel" [(ngModel)]="reclamacion.telefono" name="telefono" placeholder="+51 999 999 999">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="claims-book-campo-7">Dirección</label>
+            <input id="claims-book-campo-7" type="text" [(ngModel)]="reclamacion.direccion" name="direccion" placeholder="Tu dirección">
+          </div>
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" [(ngModel)]="reclamacion.menorEdad" name="menorEdad">
+              Soy menor de edad
+            </label>
+          </div>
+          @if (reclamacion.menorEdad) {
+            <div class="minor-section">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="claims-book-campo-8">Nombres del apoderado</label>
+                  <input id="claims-book-campo-8" type="text" [(ngModel)]="reclamacion.apoderadoNombres" name="apoderadoNombres">
+                </div>
+                <div class="form-group">
+                  <label for="claims-book-campo-9">Correo del apoderado</label>
+                  <input id="claims-book-campo-9" type="email" [(ngModel)]="reclamacion.apoderadoCorreo" name="apoderadoCorreo">
+                </div>
+              </div>
+            </div>
+          }
+        </fieldset>
+        <!-- Sección 2: Tipo de reclamación -->
+        <fieldset>
+          <legend>2. Tipo de Reclamación</legend>
+          <div class="type-selector">
+            <label class="type-option" [class.selected]="reclamacion.tipoReclamacion === 'reclamo'">
+              <input type="radio" [(ngModel)]="reclamacion.tipoReclamacion" name="tipo" value="reclamo">
+              <div class="type-content">
+                <strong>Reclamo</strong>
+                <span>Disconformidad relacionada a los productos o servicios adquiridos.</span>
+              </div>
+            </label>
+            <label class="type-option" [class.selected]="reclamacion.tipoReclamacion === 'queja'">
+              <input type="radio" [(ngModel)]="reclamacion.tipoReclamacion" name="tipo" value="queja">
+              <div class="type-content">
+                <strong>Queja</strong>
+                <span>Disconformidad no relacionada a los productos o servicios, sino al servicio de atención.</span>
+              </div>
+            </label>
+          </div>
+        </fieldset>
+        <!-- Sección 3: Detalle -->
+        <fieldset>
+          <legend>3. Detalle de la Reclamación</legend>
+          <div class="form-group">
+            <label for="claims-book-campo-10">Monto reclamado (S/)</label>
+            <input id="claims-book-campo-10" type="number" [(ngModel)]="reclamacion.montoReclamado" name="monto" min="0" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="claims-book-campo-11">Descripción del producto o servicio *</label>
+            <textarea id="claims-book-campo-11" [(ngModel)]="reclamacion.descripcionProducto" name="descProducto" rows="3" required
+            placeholder="Describa el producto o servicio objeto del reclamo (orden #, producto, fecha de compra, etc.)"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="claims-book-campo-12">Detalle del {{ reclamacion.tipoReclamacion === 'reclamo' ? 'reclamo' : 'queja' }} *</label>
+            <textarea id="claims-book-campo-12" [(ngModel)]="reclamacion.detalleReclamacion" name="detalle" rows="4" required
+            placeholder="Explique detalladamente su reclamación o queja"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="claims-book-campo-13">Pedido/acción solicitada</label>
+            <textarea id="claims-book-campo-13" [(ngModel)]="reclamacion.pedidoAccion" name="pedido" rows="3"
+            placeholder="Indique qué solución espera de nosotros"></textarea>
+          </div>
+        </fieldset>
+        <!-- Aceptación -->
+        <div class="form-group checkbox-group accept-terms">
+          <label>
+            <input type="checkbox" [(ngModel)]="reclamacion.aceptaTerminos" name="acepta">
+            He leído y acepto la <a routerLink="/privacy" target="_blank">Política de Privacidad</a> y autorizo el uso de mis datos para el procesamiento de esta reclamación. *
+          </label>
+        </div>
+        <button type="submit" class="submit-btn" [disabled]="enviando">
+          {{ enviando ? 'Enviando...' : 'Enviar Reclamación' }}
+        </button>
+      </form>
+    }
+
+    <!-- Confirmación -->
+    @if (enviado) {
+      <div class="confirmation">
+        <div class="confirm-icon">✅</div>
+        <h2>Reclamación Registrada</h2>
+        <p class="claim-number">N° {{ numeroReclamo }}</p>
+        <p>Se registró tu solicitud. Guarda el número para futuras consultas.</p>
+        <div class="confirm-actions">
+          <button (click)="nuevaReclamacion()" class="new-btn">Nueva reclamación</button>
+          <a routerLink="/" class="home-link">Volver al inicio</a>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

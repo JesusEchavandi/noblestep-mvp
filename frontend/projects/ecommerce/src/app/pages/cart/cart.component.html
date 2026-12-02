@@ -1,0 +1,137 @@
+<div class="cart-page">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="cart-header-section">
+      <a routerLink="/catalog" class="back-link">
+        <i class="fi fi-rr-arrow-left"></i> Seguir comprando
+      </a>
+      <div class="header-right">
+        <h1>Tu carrito</h1>
+        @if (itemsCarrito.length > 0) {
+          <span class="item-count">
+            {{ itemsCarrito.length }} {{ itemsCarrito.length === 1 ? 'producto' : 'productos' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    @if (itemsCarrito.length === 0) {
+      <div class="empty-cart">
+        <div class="empty-icon">
+          <i class="fi fi-rr-shopping-bag"></i>
+        </div>
+        <h2>Tu carrito está vacío</h2>
+        <p>Explora nuestro catálogo y encuentra el par perfecto para ti</p>
+        <a routerLink="/catalog" class="btn-shop">
+          <i class="fi fi-rr-grid"></i> Ver catálogo
+        </a>
+      </div>
+    }
+
+    <!-- Cart content -->
+    @if (itemsCarrito.length > 0) {
+      <div class="cart-layout">
+        <!-- ===== ITEMS PANEL ===== -->
+        <div class="items-panel">
+          <div class="items-head">
+            <span class="items-label">
+              <i class="fi fi-rr-list"></i> Productos en tu carrito
+            </span>
+            <button class="btn-clear" (click)="vaciarCarrito()">
+              <i class="fi fi-rr-trash"></i> Vaciar
+            </button>
+          </div>
+          <!-- Item row -->
+          @for (item of itemsCarrito; track item; let i = $index) {
+            <div class="cart-item">
+              <!-- Imagen grande -->
+              <div class="item-img">
+                <img
+                  [src]="obtenerImagenProducto(item.producto)"
+                  [alt]="item.producto.nombre"
+                  (error)="$any($event.target).src='/logo.svg'"
+                  />
+              </div>
+              <!-- Info -->
+              <div class="item-info">
+                <span class="item-cat">{{ item.producto.nombreCategoria || 'Calzado' }}</span>
+                <h3 class="item-name">{{ item.producto.nombre }}</h3>
+                <div class="item-stock-pill" [class.low]="item.producto.stock < 5">
+                  <i class="fi fi-rr-check-circle"></i>
+                  {{ item.producto.stock < 5 ? 'Últimas unidades' : 'En stock' }}
+                </div>
+              </div>
+              <!-- Qty + precio -->
+              <div class="item-actions">
+                <div class="item-qty">
+                  <button class="qty-btn" (click)="actualizarCantidad(item.producto.id, item.cantidad - 1, item.varianteId)" [disabled]="item.cantidad <= 1">
+                    <i class="fi fi-rr-minus-small"></i>
+                  </button>
+                  <span class="qty-val">{{ item.cantidad }}</span>
+                  <button class="qty-btn" (click)="actualizarCantidad(item.producto.id, item.cantidad + 1, item.varianteId)" [disabled]="item.cantidad >= item.producto.stock">
+                    <i class="fi fi-rr-plus-small"></i>
+                  </button>
+                </div>
+                <div class="item-pricing">
+                  <span class="subtotal">S/ {{ item.producto.precioVenta * item.cantidad | number:'1.2-2' }}</span>
+                  <span class="unit-price">S/ {{ item.producto.precioVenta | number:'1.2-2' }} c/u</span>
+                </div>
+              </div>
+              <!-- Eliminar -->
+              <button class="btn-remove" (click)="quitarItem(item.producto.id, item.varianteId)" title="Eliminar producto">
+                <i class="fi fi-rr-cross-small"></i>
+              </button>
+            </div>
+          }
+        </div>
+        <!-- ===== SUMMARY PANEL ===== -->
+        <div class="summary-panel">
+          <div class="summary-card">
+            <h2 class="summary-title">Resumen del pedido</h2>
+            <div class="summary-rows">
+              <div class="summary-row">
+                <span>Subtotal ({{ itemsCarrito.length }} {{ itemsCarrito.length === 1 ? 'producto' : 'productos' }})</span>
+                <span class="val">S/ {{ obtenerSubtotal() | number:'1.2-2' }}</span>
+              </div>
+              <div class="summary-row">
+                <span>Envío</span>
+
+                <span>Se calcula en el siguiente paso</span>
+              </div>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-total">
+              <span>Total</span>
+              <span class="total-amount">S/ {{ obtenerTotal() | number:'1.2-2' }}</span>
+            </div>
+            <!-- CTA principal -->
+            <button (click)="irAlCheckout()" class="btn-checkout">
+              <i class="fi fi-rr-credit-card"></i>
+              Proceder al pago
+            </button>
+
+            <!-- Métodos de pago -->
+            <div class="payment-methods">
+              <p class="payment-label">Métodos aceptados</p>
+              <div class="payment-icons">
+                <img src="/logo_yape.png" alt="Yape" class="yape-logo" />
+                <span class="pay-pill">Efectivo contraentrega</span>
+                <span class="pay-pill">
+                  <i class="fi fi-rr-bank"></i> Transferencia
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Seguridad -->
+          <div class="secure-note">
+            <i class="fi fi-rr-shield-check"></i>
+            <span>Revisa el total y la entrega antes de confirmar</span>
+          </div>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

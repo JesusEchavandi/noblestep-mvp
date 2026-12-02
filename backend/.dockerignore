@@ -1,0 +1,11 @@
+**/bin
+**/obj
+**/.integration-bin
+**/.agent-files-bin
+**/logs
+**/TestResults
+**/.vs
+**/.git
+**/*.user
+**/*.local.env
+**/.env

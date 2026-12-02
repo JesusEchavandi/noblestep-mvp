@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # ── MySQL Database ──────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: noblestep-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configura MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: noblestep_db
+      MYSQL_USER: noblestep
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Configura MYSQL_PASSWORD}
+      NOBLESTEP_CARGAR_DEMO: ${NOBLESTEP_CARGAR_DEMO:-0}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ../database/instalar.sh:/opt/noblestep/instalar.sh:ro
+      - ../database/esquema.sql:/opt/noblestep/esquema.sql:ro
+      - ../database/migrations:/opt/noblestep/migrations:ro
+      - ../database/desarrollo:/opt/noblestep/desarrollo:ro
+      - ./inicializar-db.sh:/docker-entrypoint-initdb.d/10-noblestep.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── Backend API (.NET 8) ────────────────────────
+  api:
+    build:
+      context: ../backend
+      dockerfile: ../docker/Dockerfile
+    container_name: noblestep-api
+    restart: unless-stopped
+    networks:
+      - default
+      - noblestep-net
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      NOBLESTEP_DB_CONNECTION: "Server=db;Port=3306;Database=noblestep_db;User=noblestep;Password=${MYSQL_PASSWORD:?Configura MYSQL_PASSWORD};"
+      NOBLESTEP_JWT_SECRET: ${JWT_SECRET_KEY:?Configura JWT_SECRET_KEY}
+      NOBLESTEP_CORS_ORIGINS: "https://admin.noblestep.tech,https://noblestep.tech,https://www.noblestep.tech"
+    ports:
+      - "127.0.0.1:5000:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  db_data:
+    driver: local
+
+networks:
+  noblestep-net:
+    external: true
+    name: noblestep_noblestep-net

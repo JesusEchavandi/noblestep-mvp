@@ -1,0 +1,38 @@
+<div class="ns-shell catalog-page">
+  <header class="ns-page-heading"><div><span class="ns-eyebrow">La colección NobleStep</span><h1>Encuentra tu próximo par.</h1><p>Calzado para acompañarte cada día.</p></div><span class="ns-muted" role="status">{{ totalItems }} productos</span></header>
+  <form class="catalog-search" (ngSubmit)="aplicar()"><label class="search-label" for="buscar-catalogo">Buscar en la colección</label><div><input id="buscar-catalogo" name="busqueda" [(ngModel)]="terminoBusqueda" placeholder="Marca, modelo o estilo"><button class="ns-button ns-button-primary" type="submit">Buscar</button></div></form>
+  <div class="catalog-toolbar"><button class="ns-button mobile-filters" (click)="filtrosAbiertos = !filtrosAbiertos" [attr.aria-expanded]="filtrosAbiertos" aria-controls="filtros-catalogo">Filtrar productos</button><label>Ordenar por <select [(ngModel)]="ordenarPor" (ngModelChange)="aplicar()"><option value="relevancia">Novedades</option><option value="precio-asc">Menor precio</option><option value="precio-desc">Mayor precio</option><option value="nombre-asc">Nombre</option></select></label></div>
+  <div class="active-filters" role="group" aria-label="Filtros aplicados">
+    @if (categoriaSeleccionadaId) { <button (click)="quitar('category')">Categoría ×</button> }
+    @if (marca) { <button (click)="quitar('brand')">{{ marca }} ×</button> }
+    @if (talla) { <button (click)="quitar('size')">Talla {{ talla }} ×</button> }
+    @if (terminoBusqueda) { <button (click)="quitar('search')">{{ terminoBusqueda }} ×</button> }
+    @if (precioMinimo !== null || precioMaximo !== null) { <button (click)="quitar('price')">Precio ×</button> }
+  </div>
+  <div class="catalog-layout">
+    <aside id="filtros-catalogo" class="catalog-filters ns-panel" [class.open]="filtrosAbiertos" aria-label="Filtros de productos">
+      <form (ngSubmit)="aplicar()"><div class="filter-heading"><h2>Filtros</h2><button type="button" (click)="limpiar()">Limpiar</button></div>
+        <label for="categoria-filtro">Categoría</label><select id="categoria-filtro" name="categoria" [(ngModel)]="categoriaSeleccionadaId"><option [ngValue]="null">Todas las categorías</option>@for (categoria of categorias; track categoria.id) { <option [ngValue]="categoria.id">{{ categoria.nombre }}</option> }</select>
+        <label for="marca-filtro">Marca</label><select id="marca-filtro" name="marca" [(ngModel)]="marca"><option value="">Todas las marcas</option>@for (valor of marcas; track valor) { <option [value]="valor">{{ valor }}</option> }</select>
+        <label for="talla-filtro">Talla disponible</label><select id="talla-filtro" name="talla" [(ngModel)]="talla"><option value="">Todas las tallas</option>@for (valor of tallas; track valor) { <option [value]="valor">{{ valor }}</option> }</select>
+        <label for="precio-minimo">Precio mínimo (S/)</label><input id="precio-minimo" name="minimo" type="number" min="0" step="0.01" [(ngModel)]="precioMinimo">
+        <label for="precio-maximo">Precio máximo (S/)</label><input id="precio-maximo" name="maximo" type="number" min="0" step="0.01" [(ngModel)]="precioMaximo">
+        <button type="submit" class="ns-button ns-button-primary">Aplicar filtros</button><button type="button" class="ns-button mobile-filters" (click)="filtrosAbiertos = false">Cerrar filtros</button>
+      </form>
+    </aside>
+    <main aria-label="Resultados del catálogo" [attr.aria-busy]="cargando">
+      @if (error) { <div class="ns-state" role="alert"><p>{{ error }}</p><button class="ns-button" (click)="reintentar()">Reintentar</button></div> }
+      @if (cargando) { <div class="ns-state" role="status">Buscando tu próximo par…</div> }
+      @if (!cargando && !error && !productos.length) { <div class="ns-state"><h2>No encontramos ese par</h2><p>Prueba otra talla o amplía los filtros.</p><button class="ns-button" (click)="limpiar()">Ver la colección</button></div> }
+      @if (!cargando && !error) {
+        <div class="products-grid">@for (producto of productos; track producto.id) {
+          <a class="product-card" [routerLink]="['/product', producto.id]" [queryParams]="{ returnUrl: catalogUrl }">
+            <div class="product-photo"><img [src]="imagenProducto(producto)" [alt]="producto.urlImagen ? producto.nombre : 'Imagen referencial de calzado'" width="480" height="560" loading="lazy" (error)="$any($event.target).src='/logo.svg'">@if (producto.precioVenta < producto.precio) { <span class="sale-label">Oferta</span> }@if (!producto.urlImagen) { <span class="sample-label">Imagen referencial</span> }</div>
+            <div class="product-caption"><span class="product-brand">{{ producto.marca }}</span><h2>{{ producto.nombre }}</h2><div class="product-price"><strong>S/ {{ producto.precioVenta | number:'1.2-2' }}</strong>@if (producto.precioVenta < producto.precio) { <del>S/ {{ producto.precio | number:'1.2-2' }}</del> }</div><span class="ns-muted">{{ producto.tallas.length ? producto.tallas.length + ' tallas' : 'Talla ' + producto.talla }} · Ver disponibilidad</span></div>
+          </a>
+        }</div>
+        @if (totalPaginas > 1) { <nav class="catalog-pagination" aria-label="Páginas del catálogo"><button class="ns-button" [disabled]="paginaActual <= 1" (click)="aplicar(paginaActual - 1)">Anterior</button>@for (pagina of paginas; track pagina) { <button class="ns-button" [attr.aria-current]="pagina === paginaActual ? 'page' : null" (click)="aplicar(pagina)">{{ pagina }}</button> }<button class="ns-button" [disabled]="paginaActual >= totalPaginas" (click)="aplicar(paginaActual + 1)">Siguiente</button></nav> }
+      }
+    </main>
+  </div>
+</div>

@@ -1,0 +1,98 @@
+<div class="legal-page">
+  <div class="container">
+    <h1>Términos y Condiciones</h1>
+    <p class="updated">Última actualización: Febrero 2026</p>
+
+    <section>
+      <h2>1. Información General</h2>
+      <p>NobleStep es una tienda de calzado en línea que opera desde Lima, Perú. Al utilizar nuestro sitio web y realizar compras, aceptas los presentes términos y condiciones.</p>
+    </section>
+
+    <section>
+      <h2>2. Productos y Precios</h2>
+      <ul>
+        <li>Los precios están expresados en Soles Peruanos (S/) e incluyen IGV cuando corresponda.</li>
+        <li>Los precios pueden cambiar sin previo aviso. El precio que aplica es el vigente al momento de realizar tu pedido.</li>
+        <li>Las imágenes de los productos son referenciales. Pueden existir ligeras variaciones de color debido a la configuración de tu pantalla.</li>
+        <li>La disponibilidad de productos está sujeta a stock.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Proceso de Compra</h2>
+      <ol>
+        <li>Selecciona los productos y agrégalos al carrito.</li>
+        <li>Completa tus datos de envío y contacto.</li>
+        <li>Selecciona el método de pago (Yape, transferencia bancaria, Visa, Mastercard).</li>
+        <li>Confirma tu pedido.</li>
+        <li>Recibirás una confirmación por correo electrónico o WhatsApp.</li>
+      </ol>
+      <p>NobleStep se reserva el derecho de cancelar pedidos en caso de irregularidades, errores de precio o falta de stock.</p>
+    </section>
+
+    <section>
+      <h2>4. Envíos</h2>
+      <ul>
+        <li>Realizamos envíos a todo el Perú a través de empresas de courier.</li>
+        <li>El tiempo estimado de entrega es de 2 a 5 días hábiles en Lima y de 5 a 10 días hábiles en provincias.</li>
+        <li>El costo de envío se calculará al momento de la compra según la dirección de destino.</li>
+        <li>Envío gratuito en compras mayores a S/ 100 (solo Lima Metropolitana).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Cambios y Devoluciones</h2>
+      <ul>
+        <li>Aceptamos cambios de talla dentro de los 7 días calendario posteriores a la recepción del producto.</li>
+        <li>El producto debe estar sin uso, con etiquetas originales y en su caja original.</li>
+        <li>Los costos de envío por cambio de talla corren a cargo del cliente.</li>
+        <li>Las devoluciones por defectos de fabricación se aceptan dentro de los 30 días calendario y el envío corre por cuenta de NobleStep.</li>
+        <li>Para solicitar un cambio o devolución, contáctanos a <a routerLink="/contact">formulario de contacto</a>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>6. Garantía</h2>
+      <p>Todos nuestros productos cuentan con una garantía de 30 días contra defectos de fabricación, de acuerdo con el Código de Protección y Defensa del Consumidor (Ley N° 29571).</p>
+    </section>
+
+    <section>
+      <h2>7. Cuentas de Usuario</h2>
+      <ul>
+        <li>Puedes crear una cuenta para hacer seguimiento de tus pedidos.</li>
+        <li>Eres responsable de mantener la confidencialidad de tus credenciales.</li>
+        <li>Nos reservamos el derecho de suspender cuentas que incumplan estos términos.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>8. Propiedad Intelectual</h2>
+      <p>Todo el contenido del sitio web (textos, imágenes, logotipos, diseños) es propiedad de NobleStep o de sus proveedores. Queda prohibida su reproducción sin autorización escrita.</p>
+    </section>
+
+    <section>
+      <h2>9. Limitación de Responsabilidad</h2>
+      <p>NobleStep no será responsable por daños indirectos, incidentales o consecuentes derivados del uso de nuestro sitio web o productos, más allá de lo establecido por la legislación peruana vigente.</p>
+    </section>
+
+    <section>
+      <h2>10. Legislación Aplicable</h2>
+      <p>Estos términos se rigen por las leyes de la República del Perú. Cualquier controversia será resuelta ante los tribunales competentes de Lima.</p>
+    </section>
+
+    <section>
+      <h2>11. Contacto</h2>
+      <p>Para consultas sobre estos términos y condiciones:</p>
+      <ul>
+        @if (negocio.correo) { <li>Correo: <a [href]="'mailto:' + negocio.correo">{{ negocio.correo }}</a></li> }
+        <li>Consulta: <a routerLink="/contact">formulario de contacto</a></li>
+
+        @if (negocio.direccion) { <li>Dirección: {{ negocio.direccion }}</li> }
+      </ul>
+    </section>
+
+    <div class="back-link">
+      <a routerLink="/">← Volver al inicio</a>
+    </div>
+  </div>
+</div>

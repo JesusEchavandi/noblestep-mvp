@@ -1,0 +1,41 @@
+body app-navbar .navbar { background:#fff; border-bottom:1px solid #deded8; box-shadow:none; }
+body app-navbar .navbar-inner { max-width:1280px; min-height:76px; }
+body app-navbar .logo-text { color:#243238; letter-spacing:-.045em; }
+body app-navbar :is(.nav-links a,.icon-btn,.cart-btn,.search-toggle) { color:#243238; }
+body app-navbar .nav-links a.active { color:#b83248; }
+body app-navbar .cart-count { background:#b83248; color:white; }
+body :is(app-cart,app-account,app-login,app-claims-book) { --color-primary:#b83248; }
+body app-cart .cart-page,body app-account .account-container,body app-login .login-page { background:#faf8f5; }
+body :is(.cart-page,.account-container) :is(.cart-item,.order-card,.sidebar,.summary-card,.profile-card,.settings-card) { background:white; border:1px solid #deded8; border-radius:12px; box-shadow:none; }
+body :is(.cart-page,.account-container,.login-page) :is(.btn-primary,.btn-checkout,.btn-submit) { background:#b83248; border-color:#b83248; border-radius:8px; color:white; box-shadow:none; }
+body :is(.cart-page,.account-container) :is(.order-header,.cart-header,.section-header) { background:transparent; }
+body .cart-page .summary-card { border:1px solid #deded8; }
+body .cart-page .secure-note { color:#53616a; }
+body app-footer .footer-main { background:#243238; padding-top:48px; }
+body app-footer .footer-bottom { background:#1e2b30; }
+body app-footer .brand-name { letter-spacing:-.04em; }
+body app-footer .payment-tag { min-height:32px; display:inline-flex; align-items:center; border-color:#879399; }
+body .login-page .visual-overlay { background:linear-gradient(0deg,#243238d9,transparent); }
+body .login-page .form-header h1 { letter-spacing:-.05em; }
+body .login-page .input-wrap input { background:white; border-color:#d5dad7; }
+body .cart-page .summary-total { color:#243238; }
+body .cart-page .cart-hero { background:#faf8f5; color:#243238; border-bottom:1px solid #deded8; }
+body .account-container h1,body .account-container h2 { letter-spacing:-.04em; }
+body .account-container .order-actions { flex-wrap:wrap; gap:8px; }
+@media(max-width:767px) { body .account-container .order-footer { flex-direction:column; align-items:stretch; gap:16px; } body app-navbar .navbar-inner { padding-inline:16px; } body .cart-page .cart-layout { grid-template-columns:1fr; } }
+
+body app-footer :is(.payment-label,.footer-bottom span) { color:#c3cdd0; }
+
+body app-account .account-container { background:#faf8f5; }
+body app-account :is(.account-sidebar,.account-main,.order-card,.modal-card) { border:1px solid #deded8; border-radius:12px; box-shadow:none; background:white; }
+body app-account .account-container .nav-item.active { color:#b83248; background:#f9eaed; }
+body app-account .account-container :is(.btn-primary,.btn-sm.btn-primary) { color:white; background:#b83248; border-color:#b83248; }
+body app-account .account-container .order-header { background:#f4f3ef; }
+body app-claims-book .claims-page { background:#faf8f5; color:#243238; }
+body app-claims-book .claims-page :is(fieldset,.claims-form) { border-color:#deded8; border-radius:12px; box-shadow:none; }
+
+body :is(app-privacy,app-terms) a { text-decoration:underline; text-underline-offset:.2em; }
+
+body app-account .account-container .ns-error { color:#8c1e2f; background:#fff0f1; }
+body app-account .account-container .nav-item.logout { color:#a1263b; }
+body app-account .account-container .profile-section small { color:#53616a; }

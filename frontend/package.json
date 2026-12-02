@@ -1,0 +1,53 @@
+{
+  "name": "noblestep-web",
+  "version": "1.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "start:ecommerce": "ng serve ecommerce --port 4201",
+    "build": "ng build --configuration production",
+    "build:ecommerce": "ng build ecommerce --configuration production",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "vercel-build": "npm run build:ecommerce"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/animations": "22.3.0",
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/forms": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "@angular/platform-browser-dynamic": "22.3.0",
+    "@angular/router": "22.3.0",
+    "bootstrap": "5.3.8",
+    "chart.js": "4.5.1",
+    "exceljs": "4.4.0",
+    "html2canvas": "1.4.1",
+    "jspdf": "4.2.1",
+    "jspdf-autotable": "5.0.7",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1",
+    "zone.js": "0.15.1"
+  },
+  "devDependencies": {
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.0",
+    "@types/jasmine": "5.1.15",
+    "axe-core": "4.10.3",
+    "istanbul-lib-instrument": "6.0.3",
+    "jasmine-core": "5.1.2",
+    "karma": "6.4.4",
+    "karma-chrome-launcher": "3.2.0",
+    "karma-coverage": "2.2.1",
+    "karma-jasmine": "5.1.0",
+    "karma-jasmine-html-reporter": "2.1.0",
+    "playwright": "1.65.1",
+    "typescript": "6.0.3",
+    "@angular/build": "22.3.0"
+  },
+  "overrides": {
+    "terser": "5.51.4"
+  }
+}

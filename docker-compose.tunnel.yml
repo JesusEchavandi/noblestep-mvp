@@ -1,0 +1,37 @@
+services:
+  db:
+    environment:
+      NOBLESTEP_CARGAR_DEMO: ${NOBLESTEP_CARGAR_DEMO:-1}
+    networks:
+      noblestep-net:
+        ipv4_address: 172.28.0.20
+
+  api:
+    environment:
+      Proxy__TrustedAddress: "172.28.0.10"
+    networks:
+      noblestep-net:
+        ipv4_address: 172.28.0.30
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: noblestep-tunnel-nginx
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./docker/nginx-tunnel.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend/.angular/tunnel/ecommerce/browser:/usr/share/nginx/html/ecommerce:ro
+      - ./frontend/.angular/tunnel/admin/browser:/usr/share/nginx/html/admin:ro
+    networks:
+      noblestep-net:
+        ipv4_address: 172.28.0.10
+
+networks:
+  noblestep-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

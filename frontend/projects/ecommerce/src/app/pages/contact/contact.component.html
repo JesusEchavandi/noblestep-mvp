@@ -1,0 +1,13 @@
+<div class="contact-page ns-shell"><header class="ns-page-heading"><div><span class="ns-eyebrow">Estamos para ayudarte</span><h1>Hablemos de tu próximo par.</h1><p>Consulta por tallas, materiales o el estado de tu compra.</p></div></header><div class="contact-layout"><aside class="ns-panel"><h2>Escríbenos</h2>
+@if (negocio.correo) { <p><a [href]="'mailto:' + negocio.correo">{{ negocio.correo }}</a></p> }
+@if (negocio.telefono) { <p><a [href]="'tel:' + negocio.telefono">{{ negocio.telefono }}</a></p> }
+@if (negocio.direccion) { <p>{{ negocio.direccion }}</p> }
+@if (negocio.horario) { <p>{{ negocio.horario }}</p> }<p>Tu mensaje quedará registrado con un número de solicitud. Conserva ese número para dar seguimiento a tu consulta.</p></aside><form ngNativeValidate class="ns-panel contact-form" (ngSubmit)="alEnviar()">
+<label for="contacto-nombre">Nombre completo</label><input id="contacto-nombre" name="nombre" [(ngModel)]="formularioContacto.name" required maxlength="100" autocomplete="name">
+<label for="contacto-correo">Correo electrónico</label><input id="contacto-correo" name="correo" type="email" [(ngModel)]="formularioContacto.email" required autocomplete="email">
+<label for="contacto-telefono">Teléfono</label><input id="contacto-telefono" name="telefono" type="tel" [(ngModel)]="formularioContacto.phone" required pattern="[0-9]{9}" maxlength="9" inputmode="numeric" autocomplete="tel" placeholder="Nueve dígitos">
+<label for="contacto-mensaje">¿En qué podemos ayudarte?</label><textarea id="contacto-mensaje" name="mensaje" [(ngModel)]="formularioContacto.message" required maxlength="4000" rows="5"></textarea>
+@if (enviado) { <p role="status">Mensaje registrado. Número de solicitud {{ numeroSolicitud }}.</p> }
+@if (error) { <p role="alert" class="ns-error">No se pudo registrar el mensaje. Tus datos se conservan para intentarlo nuevamente.</p> }
+<button type="submit" class="ns-button ns-button-primary" [disabled]="enviando">{{ enviando ? 'Enviando…' : 'Enviar consulta' }}</button>
+</form></div></div>

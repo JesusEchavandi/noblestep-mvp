@@ -1,0 +1,18 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: noblestep-ensayo-db
+  api:
+    container_name: noblestep-ensayo-api
+
+volumes:
+  api_keys:
+    name: noblestep_ensayo_claves
+  db_data:
+    name: noblestep_ensayo_mysql84
+  api_logs:
+    name: noblestep_ensayo_logs
+
+networks:
+  noblestep-net:
+    name: noblestep_ensayo_red

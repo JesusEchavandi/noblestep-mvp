@@ -1,0 +1,49 @@
+body.light-theme .top-header { background:#fff; border-bottom:1px solid #deded8; box-shadow:none; }
+body.light-theme .sidebar { background:#243238; }
+body.light-theme .main-content { background:#faf8f5; padding-top:28px; }
+body.light-theme .main-content h1 { font-size:clamp(1.6rem,3vw,2.3rem); letter-spacing:-.045em; color:#243238; }
+body.light-theme .main-content :is(.card,.orders-table,.filters-section,.stat-card,.summary-card,.form-card) { border:1px solid #deded8; border-radius:12px; box-shadow:0 4px 20px #24323806; background:white; }
+body.light-theme .main-content :is(.page-header,.card-header) { background:transparent; color:#243238; }
+body.light-theme .main-content table th { background:#f4f3ef; color:#53616a; border-color:#e5e6e1; padding:14px 16px; }
+body.light-theme .main-content table td { padding:14px 16px; border-color:#e5e6e1; vertical-align:middle; }
+body.light-theme .main-content .btn-primary { background:#b83248; border-color:#b83248; color:white; box-shadow:none; }
+body.light-theme .main-content :is(input,select,textarea) { border-color:#d5dad7; background:white; color:#243238; border-radius:8px; }
+body.light-theme .main-content .modal-content { background:white; border:1px solid #deded8; border-radius:16px; padding:24px; }
+body.light-theme .main-content .modal-header { background:white; color:#243238; border-bottom:1px solid #deded8; }
+body.light-theme .main-content .table-responsive { border:1px solid #deded8; border-radius:12px; }
+body.light-theme .main-content .badge { font-size:.75rem; font-weight:600; border-radius:6px; padding:7px 9px; }
+body.light-theme .main-content :is(.badge-success,.badge-completed) { color:#1d5d41; background:#e8f4eb; }
+body.light-theme .main-content :is(.badge-pending,.badge-warning) { color:#795315; background:#fbf1d9; }
+body.light-theme .main-content .badge-danger { color:#a01e32; background:#fbe9ec; }
+body.light-theme .main-content .order-section { padding:20px 0; border-bottom:1px solid #e5e6e1; }
+body.light-theme .main-content .info-item { padding:12px; background:#faf8f5; border-radius:8px; }
+body.light-theme .main-content .actions { gap:8px; }
+body.light-theme .main-content .btn-action { min-width:44px; min-height:44px; border-radius:8px; }
+body.light-theme .main-content .status-select { min-width:150px; }
+body.dark-theme .ns-panel { background:#243238; color:#f7f8f5; }
+@media(max-width:767px) { body .main-content { padding:16px; } body .orders-container { padding:0; } body .orders-table { overflow-x:auto; } body .filters-section { display:grid; gap:12px; } body table { min-width:640px; } body .modal-content { max-height:90dvh; overflow:auto; } }
+
+body.light-theme .main-content .metric-card { color:#243238; background:white; border:1px solid #deded8; border-radius:12px; box-shadow:none; }
+body.light-theme .main-content .metric-card::before { display:none; }
+body.light-theme .main-content .metric-icon { color:#b83248; background:#f9eaed; }
+body.light-theme .main-content :is(.metric-content h6,.metric-content h3,.metric-content p) { color:#243238; opacity:1; }
+body.light-theme .main-content table :is(th,td) { border:0; border-bottom:1px solid #e5e6e1; }
+body.light-theme .main-content thead th { border-bottom:1px solid #deded8; }
+body.light-theme .main-content table strong { white-space:nowrap; }
+body.light-theme .main-content .filters { flex-wrap:wrap; gap:20px; }
+body.light-theme .top-header :is(.sidebar-toggle,.btn-icon,.btn-outline-light,.user-name,.app-title) { color:#243238; border-color:#c4ccca; }
+
+body.light-theme .main-content .btn-secondary { color:white; background:#53616a; border-color:#53616a; }
+body.light-theme .main-content .btn-outline-info { color:#17677d; border-color:#17677d; }
+body.light-theme .main-content .btn-outline-info:hover { color:white; background:#17677d; }
+body.light-theme .main-content .badge.bg-info { color:#17435a !important; background:#dff1f7 !important; }
+body.light-theme .main-content :is(.cs-customer-info span,.cs-customer-info small) { color:#53616a; }
+
+body.light-theme .main-content .cs-tab { color:#53616a; }
+body.light-theme .main-content .cs-tab.active { color:#b83248; }
+body.light-theme .main-content .btn-outline-danger { color:#a1263b; border-color:#a1263b; }
+body.light-theme .main-content .btn-outline-danger:hover { color:white; background:#a1263b; border-color:#a1263b; }
+body.light-theme .main-content .card-header :is(h1,h2,h3,h4,h5,h6) { color:#243238 !important; }
+
+body.light-theme .main-content :is(.cs-dni-btn,.cs-create-btn) { background:#b83248; color:white; }
+body.light-theme .main-content :is(.cs-dni-chars,.cs-optional,.cs-dni-header span) { color:#53616a; }

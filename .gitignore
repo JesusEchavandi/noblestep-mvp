@@ -1,0 +1,16 @@
+frontend/.angular/
+backend/logs/
+**/bin/
+**/obj/
+**/.vs/
+**/TestResults/
+*.csproj.user
+*.local.env
+.env.local
+
+__pycache__/
+
+/.env
+
+backend/.integration-bin/
+backend/.agent-files-bin/

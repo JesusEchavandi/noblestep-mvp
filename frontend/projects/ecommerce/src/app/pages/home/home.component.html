@@ -1,0 +1,11 @@
+<main>
+<section class="home-hero ns-shell"><div><span class="ns-eyebrow">NobleStep · Tu siguiente paso</span><h1>Para todos<br>tus caminos.</h1><p>Encuentra el par que acompaña tu estilo, tu ritmo y tu día.</p><a routerLink="/catalog" class="ns-button ns-button-primary">Explorar la colección →</a></div><figure><img src="/demo/zapatilla.jpg" alt="Zapatilla deportiva roja sobre fondo rojo" width="900" height="800" fetchpriority="high"><figcaption>Imagen de campaña referencial</figcaption></figure></section>
+<section class="home-categories ns-shell" aria-label="Compra por categoría"><h2>Un estilo para cada ocasión</h2><div>@for (categoria of categorias; track categoria.id) { <a routerLink="/catalog" [queryParams]="{category: categoria.id}">{{ categoria.nombre }} <span>→</span></a> }</div></section>
+<section class="home-products ns-shell"><header><div><span class="ns-eyebrow">La colección</span><h2>Descubre tus favoritos</h2></div><a routerLink="/catalog">Ver todo →</a></header>
+@if (error) { <p role="status" class="ns-error">{{ error }}</p> }
+@if (cargando) { <p class="ns-state" role="status">Cargando la colección…</p> }
+@if (!cargando && !productosDestacados.length) { <p class="ns-state">La colección estará disponible pronto.</p> }
+<div class="home-grid">@for (producto of productosDestacados; track producto.id) { <a class="home-product" [routerLink]="['/product', producto.id]"><div class="home-photo"><img [src]="imagenProducto(producto)" [alt]="producto.urlImagen ? producto.nombre : 'Imagen referencial de calzado'" width="400" height="440" loading="lazy" (error)="$any($event.target).src='/logo.svg'">@if (!producto.urlImagen) { <span class="sample-label">Imagen referencial</span> }</div><p>{{ producto.marca }}</p><h3>{{ producto.nombre }}</h3><strong>S/ {{ producto.precioVenta | number:'1.2-2' }}</strong>@if (producto.precioVenta < producto.precio) { <del>S/ {{ producto.precio | number:'1.2-2' }}</del> }</a> }</div></section>
+<section class="home-help ns-shell"><div><h2>¿Te ayudamos a elegir?</h2><p>Consulta por tallas, materiales o entregas antes de comprar.</p></div><a class="ns-button" routerLink="/contact">Contactar con NobleStep</a></section>
+
+</main>

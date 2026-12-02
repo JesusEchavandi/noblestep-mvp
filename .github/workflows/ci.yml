@@ -1,0 +1,109 @@
+name: Validación de NobleStep
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python -m unittest discover -s tools -p "test_*.py"
+      - run: python tools/check_secrets.py
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet test backend/NobleStep.Api.Tests/NobleStep.Api.Tests.csproj --configuration Release
+      - run: dotnet build backend/NobleStep.Api.csproj --no-restore
+      - name: Migraciones, concurrencia y restauración cifrada en MySQL
+        shell: pwsh
+        run: ./backend/NobleStep.Api.Tests/Verificar-ConcurrenciaMySql.ps1 -RespaldoCifrado
+      - name: Conciliación de inventario histórico en MySQL
+        shell: pwsh
+        run: ./backend/NobleStep.Api.Tests/Verificar-ConciliacionMySql.ps1
+      - run: dotnet publish backend/NobleStep.Api.csproj --configuration Release --no-restore --output artifacts/api
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noblestep-api
+          path: artifacts/api
+          if-no-files-found: error
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.3'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build:ecommerce
+      - run: npm audit --audit-level=high
+      - name: Inventario de dependencias y licencias declaradas
+        run: python ../tools/dependency_inventory.py --output .angular/dependencies.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventario-dependencias
+          path: frontend/.angular/dependencies.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noblestep-web
+          path: frontend/dist/noblestep-web/browser
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noblestep-ecommerce
+          path: frontend/dist/ecommerce/browser
+          if-no-files-found: error
+
+  navegador:
+    runs-on: ubuntu-latest
+    env:
+      NOBLESTEP_SMOKE_A11Y: '1'
+      NOBLESTEP_SMOKE_ESTADOS: '1'
+      NOBLESTEP_SMOKE_LAST_ADMIN: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.3'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chrome
+        working-directory: frontend
+      - run: dotnet build backend/NobleStep.Api.csproj
+      - run: npx ng build noblestep-web --configuration development --output-path .angular/smoke/admin
+        working-directory: frontend
+      - run: npx ng build ecommerce --configuration development --output-path .angular/smoke/ecommerce
+        working-directory: frontend
+      - name: Compras con Yape y transferencia; accesibilidad y teclado
+        shell: pwsh
+        run: ./backend/NobleStep.Api.Tests/Verificar-ConcurrenciaMySql.ps1 -PuertoApi 15084 -PagosAdelantados
+      - name: Compra contraentrega y entrega administrativa
+        shell: pwsh
+        run: ./backend/NobleStep.Api.Tests/Verificar-ConcurrenciaMySql.ps1 -PuertoApi 15094 -CompraContraentrega
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revision-interfaz
+          path: |
+            frontend/.angular/review
+            frontend/.angular/review-states
+          if-no-files-found: warn
+

@@ -1,0 +1,376 @@
+<main class="checkout-page">
+
+  <!-- Header editorial -->
+  <div class="checkout-hero">
+    <div class="checkout-hero-inner">
+      <a routerLink="/cart" class="back-link">
+        <i class="fi fi-rr-arrow-left"></i> Volver al carrito
+      </a>
+      <h1 class="hero-brand">Tu pedido</h1>
+      <nav class="hero-steps" aria-label="Pasos de compra">
+        @for (nombre of ['Contacto', 'Entrega', 'Pago y revisión']; track $index) {
+          <button type="button" class="step" [class.active]="paso === $index + 1" [attr.aria-current]="paso === $index + 1 ? 'step' : null" [disabled]="$index + 1 > paso" (click)="irPaso($index + 1)">{{ $index + 1 }}. {{ nombre }}</button>
+        }
+      </nav>
+    </div>
+  </div>
+
+  <div class="checkout-body">
+
+    <!-- COLUMNA IZQUIERDA: Formulario -->
+    <div class="checkout-form-col">
+
+      <!-- SECCIÓN: Información de contacto -->
+      <div class="form-card" [hidden]="paso !== 1">
+        <div class="card-header">
+          <div class="card-icon"><i class="fi fi-rr-user"></i></div>
+          <div>
+            <h2>Información de contacto</h2>
+            <p>Te contactaremos para coordinar tu pedido</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field full">
+            <label for="checkout-campo-1">Nombre completo *</label>
+            <div class="input-wrap">
+              <i class="fi fi-rr-user input-icon"></i>
+              <input id="checkout-campo-1" type="text" [(ngModel)]="datosCliente.nombreCompleto" placeholder="Juan Pérez García" maxlength="120" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü' -]{2,120}" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="checkout-campo-2">WhatsApp / Celular *</label>
+            <div class="input-wrap">
+              <i class="fi fi-brands-whatsapp input-icon green"></i>
+              <input id="checkout-campo-2" type="tel" [(ngModel)]="datosCliente.telefono" placeholder="987654321" maxlength="9" inputmode="numeric" pattern="[0-9]{9}" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="correo-checkout">Correo electrónico *</label>
+            <div class="input-wrap">
+              <i class="fi fi-rr-envelope input-icon"></i>
+              <input id="correo-checkout" type="email" [(ngModel)]="datosCliente.correo" (ngModelChange)="cambiarCorreo()"
+                placeholder="correo@ejemplo.com" maxlength="120" [disabled]="procesando || verificandoCorreo" />
+            </div>
+          </div>
+        </div>
+        @if (esInvitado) {
+          <div class="verificacion-correo">
+            @if (!pruebaInvitado) {
+              <button type="button" (click)="solicitarCodigo()" [disabled]="!correoValido || verificandoCorreo">
+                {{ correoCodigo ? 'Reenviar código' : 'Enviar código al correo' }}
+              </button>
+              @if (correoCodigo) {
+                <label for="codigo-invitado">Código de verificación</label>
+                <input id="codigo-invitado" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                  [(ngModel)]="codigoInvitado" [disabled]="verificandoCorreo" />
+                <button type="button" (click)="verificarCodigo()" [disabled]="codigoInvitado.length !== 6 || verificandoCorreo">Verificar código</button>
+              }
+            }
+            <p role="status">{{ mensajeVerificacion }}</p>
+          </div>
+        }
+      </div>
+
+      <!-- SECCIÓN: Dirección de entrega -->
+      <div class="form-card" [hidden]="paso !== 2">
+        <div class="card-header">
+          <div class="card-icon"><i class="fi fi-rr-marker"></i></div>
+          <div>
+            <h2>Dirección de entrega</h2>
+            <p>El envío se calcula antes de confirmar el pedido</p>
+          </div>
+        </div>
+
+        @if (zonas.length > 0) {
+          <div class="field full">
+            <label for="zonaEnvio">Zona de entrega *</label>
+            <select id="zonaEnvio" [(ngModel)]="zonaId" (ngModelChange)="cotizarZona()">
+              <option [ngValue]="null">Selecciona un distrito</option>
+              @for (zona of zonas; track zona.id) {
+                <option [ngValue]="zona.id">{{ zona.ciudad }} · {{ zona.distrito }}</option>
+              }
+            </select>
+            @if (zonaId) {
+              <button type="button" (click)="cotizarZona()">Actualizar cotización</button>
+            }
+          </div>
+        }
+
+        @if (zonasCargadas && zonaObligatoria && zonas.length === 0) {
+          <p role="status">Por ahora no hay zonas habilitadas para pedidos en línea.</p>
+        }
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="checkout-campo-3">Ciudad *</label>
+            <div class="input-wrap">
+              <i class="fi fi-rr-city input-icon"></i>
+              <input id="checkout-campo-3" type="text" [(ngModel)]="datosCliente.ciudad" [readonly]="zonaObligatoria" placeholder="Lima" maxlength="80" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="checkout-campo-4">Distrito *</label>
+            <div class="input-wrap">
+              <i class="fi fi-rr-map-marker input-icon"></i>
+              <input id="checkout-campo-4" type="text" [(ngModel)]="datosCliente.distrito" [readonly]="zonaObligatoria" placeholder="Miraflores" maxlength="80" />
+            </div>
+          </div>
+
+          <div class="field full">
+            <label for="checkout-campo-5">Dirección *</label>
+            <div class="input-wrap">
+              <i class="fi fi-rr-home input-icon"></i>
+              <input id="checkout-campo-5" type="text" [(ngModel)]="datosCliente.direccion" placeholder="Av. Principal 123, Dpto 4B" maxlength="200" />
+            </div>
+          </div>
+
+          <div class="field full">
+            <label for="checkout-campo-6">Referencia (opcional)</label>
+            <div class="input-wrap">
+              <i class="fi fi-rr-info input-icon"></i>
+              <input id="checkout-campo-6" type="text" [(ngModel)]="datosCliente.referencia" placeholder="Frente al parque, casa de color azul..." maxlength="200" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN: Tipo de comprobante -->
+      <div class="form-card" [hidden]="paso !== 3">
+        <div class="card-header">
+          <div class="card-icon"><i class="fi fi-rr-receipt"></i></div>
+          <div>
+            <h2>Comprobante de pago</h2>
+            <p>Selecciona el tipo de documento que necesitas</p>
+          </div>
+        </div>
+
+        <div class="invoice-tabs">
+          <button class="invoice-tab" [class.active]="tipoComprobante === 'Boleta'" (click)="tipoComprobante = 'Boleta'">
+            <i class="fi fi-rr-receipt"></i>
+            <span>Boleta</span>
+          </button>
+          <button class="invoice-tab" [class.active]="tipoComprobante === 'Factura'" (click)="tipoComprobante = 'Factura'">
+            <i class="fi fi-rr-building"></i>
+            <span>Factura</span>
+          </button>
+        </div>
+
+        @if (tipoComprobante === 'Factura') {
+          <div class="form-grid">
+            <div class="field full">
+              <label for="checkout-campo-7">Razón Social *</label>
+              <div class="input-wrap">
+                <i class="fi fi-rr-building input-icon"></i>
+                <input id="checkout-campo-7" type="text" [(ngModel)]="datosFactura.razonSocial" placeholder="Mi Empresa S.A.C." maxlength="150" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="checkout-campo-8">RUC *</label>
+              <div class="input-wrap">
+                <i class="fi fi-rr-id-card input-icon"></i>
+                <input id="checkout-campo-8" type="text" [(ngModel)]="datosFactura.ruc" placeholder="20123456789" maxlength="11" inputmode="numeric" pattern="[0-9]{11}" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="checkout-campo-9">Dirección fiscal</label>
+              <div class="input-wrap">
+                <i class="fi fi-rr-marker input-icon"></i>
+                <input id="checkout-campo-9" type="text" [(ngModel)]="datosFactura.direccionEmpresa" placeholder="Av. Fiscal 456" maxlength="200" />
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- SECCIÓN: Método de pago -->
+      <div class="form-card" [hidden]="paso !== 3">
+        <div class="card-header">
+          <div class="card-icon"><i class="fi fi-rr-credit-card"></i></div>
+          <div>
+            <h2>Método de pago</h2>
+            <p>Selecciona cómo realizarás el pago</p>
+          </div>
+        </div>
+
+        <div class="payment-grid">
+          @if (cotizacion?.contraentrega) {
+            <button class="payment-pill" type="button" [class.active]="metodoPago === 'efectivo'" (click)="seleccionarMetodoPago('efectivo')">
+              Efectivo contraentrega
+            </button>
+          }
+          @if (opciones?.yapeHabilitado) {
+          <button class="payment-pill" aria-label="Yape" type="button" [class.active]="metodoPago === 'yape'" [attr.aria-pressed]="metodoPago === 'yape'" (click)="seleccionarMetodoPago('yape')">
+            <img src="/logo_yape.png" alt="" class="pay-logo" />
+            <span>Yape</span>
+            @if (metodoPago === 'yape') {
+              <i class="fi fi-rr-check check"></i>
+            }
+          </button>
+          }
+          @if (opciones?.transferenciaHabilitada) {
+          <button class="payment-pill" aria-label="Transferencia" type="button" [class.active]="metodoPago === 'transfer'" [attr.aria-pressed]="metodoPago === 'transfer'" (click)="seleccionarMetodoPago('transfer')">
+            <i class="fi fi-rr-bank"></i>
+            <span>Transferencia</span>
+            @if (metodoPago === 'transfer') {
+              <i class="fi fi-rr-check check"></i>
+            }
+          </button>
+          }
+        </div>
+
+        <!-- Yape -->
+        @if (metodoPago === 'yape' && opciones?.yapeHabilitado) {
+          <div class="payment-detail">
+            <div class="pay-info-card yape">
+              <i class="fi fi-brands-whatsapp"></i>
+              <div>
+                <strong>Número Yape</strong>
+                @if (opciones?.yape) { <span>Envía el pago a: <b>{{ opciones?.yape }}</b></span> }
+              </div>
+            </div>
+            <div class="field">
+              <label for="checkout-campo-10">Tu número de Yape *</label>
+              <div class="input-wrap">
+                <i class="fi fi-rr-phone input-icon"></i>
+                <input id="checkout-campo-10" type="tel" [(ngModel)]="datosPago.telefonoYape" placeholder="987654321" maxlength="9" inputmode="numeric" pattern="[0-9]{9}" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="comprobante-yape">Comprobante de pago *</label>
+              <input id="comprobante-yape" type="file" accept="image/jpeg,image/png" (change)="alSeleccionarComprobante($event)">
+              <small>JPEG o PNG, hasta 5 MB.</small>
+              @if (vistaComprobante) { <img [src]="vistaComprobante" alt="Comprobante seleccionado" class="proof-preview"><button type="button" class="ns-button" (click)="quitarComprobante()">Quitar comprobante</button> }
+            </div>
+          </div>
+        }
+
+        <!-- Transferencia -->
+        @if (metodoPago === 'transfer' && opciones?.transferenciaHabilitada) {
+          <div class="payment-detail">
+            <div class="pay-info-card transfer">
+              <i class="fi fi-rr-bank"></i>
+              <div>
+                <strong>Datos de transferencia</strong>
+                @if (opciones?.transferencia) { <span>Cuenta: <b>{{ opciones?.transferencia }}</b></span> }
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="checkout-campo-11">Banco de origen *</label>
+                <div class="input-wrap">
+                  <i class="fi fi-rr-bank input-icon"></i>
+                  <input id="checkout-campo-11" type="text" [(ngModel)]="datosPago.bancoTransferencia" placeholder="BCP, BBVA, Interbank..." />
+                </div>
+              </div>
+              <div class="field">
+                <label for="checkout-campo-12">Número de operación *</label>
+                <div class="input-wrap">
+                  <i class="fi fi-rr-hashtag input-icon"></i>
+                  <input id="checkout-campo-12" type="text" [(ngModel)]="datosPago.cuentaTransferencia" placeholder="123456789" />
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="comprobanteTransferencia">Comprobante de transferencia</label>
+              <input id="comprobanteTransferencia" type="file" accept="image/jpeg,image/png" (change)="alSeleccionarComprobante($event)" />
+              @if (vistaComprobante) {
+                <img [src]="vistaComprobante" alt="Comprobante seleccionado" class="proof-preview" />
+              }
+            </div>
+          </div>
+        }
+
+      </div>
+
+      <!-- Términos -->
+      <label class="terms-check" [hidden]="paso !== 3">
+        <input type="checkbox" [(ngModel)]="terminosAceptados" />
+        <span>Acepto los <a routerLink="/terms" target="_blank" class="terms-link">términos y condiciones</a> y la <a routerLink="/privacy" target="_blank" class="terms-link">política de privacidad</a></span>
+      </label>
+
+      <div class="checkout-navigation">
+        @if (paso > 1) { <button type="button" class="ns-button" (click)="irPaso(paso - 1)" [disabled]="procesando">Volver</button> }
+        @if (paso < 3) { <button type="button" class="ns-button ns-button-primary" (click)="continuarPaso()" [disabled]="procesando || (paso === 2 && !cotizacion)">Continuar</button> }
+      </div>
+      @if (errorPaso) { <p role="alert" class="ns-error">{{ errorPaso }}</p> }
+    </div>
+
+    <!-- COLUMNA DERECHA: Resumen -->
+    <div class="summary-col">
+      <div class="summary-card">
+
+        <h3 class="summary-title">Resumen del pedido</h3>
+
+        <!-- Items -->
+        <div class="summary-items">
+          @for (item of itemsCarrito; track item) {
+            <div class="summary-item">
+              <div class="si-img">
+                <img [src]="obtenerImagenProducto(item.producto)" [alt]="item.producto.nombre"
+                  (error)="$any($event.target).src='/logo.svg'" />
+                <span class="si-qty">{{ item.cantidad }}</span>
+              </div>
+              <div class="si-info">
+                <span class="si-name">{{ item.producto.nombre }}</span>
+              </div>
+              <span class="si-price">S/ {{ (precioCotizado(item) * item.cantidad) | number:'1.2-2' }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <!-- Totales -->
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>S/ {{ obtenerSubtotal() | number:'1.2-2' }}</span>
+        </div>
+
+        <div class="summary-row shipping">
+          <span>
+            <i class="fi fi-rr-truck-side"></i> Envío
+          </span>
+          <span class="shipping-tag">
+            @if (zonaObligatoria && !cotizacion) { Selecciona una zona }
+            @else { S/ {{ obtenerEnvio() | number:'1.2-2' }} }
+          </span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-total">
+          <span>Total</span>
+          <span>{{ zonaObligatoria && !cotizacion ? 'Por cotizar' : formatearPrecio(obtenerTotal()) }}</span>
+        </div>
+
+        <!-- CTA Secundario: Confirmar online -->
+        <button class="btn-confirm" [hidden]="paso !== 3"
+          [disabled]="!zonasCargadas || (zonaObligatoria && !cotizacion) || (esInvitado && !pruebaInvitado) || !esFormularioValido() || !terminosAceptados || procesando"
+          (click)="procesarPago()">
+          @if (!procesando) {
+            <span>
+              <i class="fi fi-rr-check-circle"></i> Confirmar pedido
+            </span>
+          }
+          @if (procesando) {
+            <span>
+              <i class="fi fi-rr-spinner"></i> Procesando...
+            </span>
+          }
+        </button>
+
+        <a routerLink="/cart" class="back-cart-link">
+          <i class="fi fi-rr-arrow-left"></i> Volver al carrito
+        </a>
+
+        <p class="checkout-private">Revisa los productos y el total antes de confirmar.</p>
+
+      </div>
+    </div>
+
+  </div>
+</main>

@@ -1,0 +1,314 @@
+<div class="account-container">
+  @if (errorPedidos) { <p role="alert" class="ns-error">{{ errorPedidos }} <button class="ns-button" (click)="cargarPedidos()">Reintentar</button></p> }
+  @if (pedidoDetalle; as detalle) { <div class="modal-overlay" (click)="pedidoDetalle = null"><section class="modal-card" nsFocusDialog aria-label="Detalle de mi pedido" (dismiss)="pedidoDetalle = null" (click)="$event.stopPropagation()"><h2>Pedido {{ detalle.numeroPedido }}</h2><p>{{ obtenerTextoEstado(detalle.estadoPedido) }} · {{ obtenerTextoEstadoPago(detalle.estadoPago) }}</p><p>{{ detalle.direccionCliente }}</p><ul>@for (item of detalle.items; track item.id) { <li>{{ item.cantidad }} × {{ item.nombreProducto }} {{ item.tallaProducto ? '· Talla ' + item.tallaProducto : '' }} · {{ formatearPrecio(item.subtotal) }}</li> }</ul><p>Envío {{ formatearPrecio(detalle.costoEnvio) }}</p><p>Total {{ formatearPrecio(detalle.total) }}</p><button class="ns-button" (click)="pedidoDetalle = null">Cerrar detalle</button></section></div> }
+
+  <div class="account-header">
+    <h1>Mi Cuenta</h1>
+    <p>Bienvenido, {{ cliente?.nombreCompleto }}</p>
+  </div>
+
+  <div class="account-content">
+    <!-- Sidebar Navigation -->
+    <div class="account-sidebar">
+      <nav class="account-nav">
+        <button
+          class="nav-item"
+          [class.active]="pestanaActiva === 'pedidos'"
+          (click)="establecerPestanaActiva('pedidos')">
+          <i class="icon">📦</i>
+          <span>Mis Pedidos</span>
+        </button>
+        <button
+          class="nav-item"
+          [class.active]="pestanaActiva === 'perfil'"
+          (click)="establecerPestanaActiva('perfil')">
+          <i class="icon">👤</i>
+          <span>Mi Perfil</span>
+        </button>
+        <button
+          class="nav-item"
+          [class.active]="pestanaActiva === 'configuracion'"
+          (click)="establecerPestanaActiva('configuracion')">
+          <i class="icon">⚙️</i>
+          <span>Configuración</span>
+        </button>
+        <button class="nav-item logout" (click)="cerrarSesion()">
+          <i class="icon">🚪</i>
+          <span>Cerrar Sesión</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="account-main">
+      <!-- Mis Pedidos -->
+      @if (pestanaActiva === 'pedidos') {
+        <div class="tab-content">
+          <div class="tab-header">
+            <h2>Mis Pedidos</h2>
+            <p>Historial de todos tus pedidos</p>
+          </div>
+          @if (cargando) {
+            <div class="loading">
+              <p>Cargando pedidos...</p>
+            </div>
+          }
+          @if (!cargando && pedidos.length === 0) {
+            <div class="empty-state">
+              <p>📦 Aún no tienes pedidos</p>
+              <button class="btn-primary" routerLink="/tienda">Explorar Tienda</button>
+            </div>
+          }
+          @if (!cargando && pedidos.length > 0) {
+            <div class="orders-list">
+              @for (pedido of pedidos; track pedido.id) {
+                <div class="order-card">
+                  <div class="order-header">
+                    <div class="order-info">
+                      <h3>Pedido #{{ pedido.numeroPedido }}</h3>
+                      <span class="order-date">{{ formatearFecha(pedido.fechaPedido) }}</span>
+                    </div>
+                    <span class="status-badge" [style.background]="obtenerColorEstado(pedido.estadoPedido)">
+                      {{ obtenerIconoEstadoPedido(pedido.estadoPedido) }} {{ obtenerTextoEstado(pedido.estadoPedido) }}
+                    </span>
+                  </div>
+                  <div class="order-body">
+                    <!-- Timeline -->
+                    <div class="order-timeline">
+                      <div class="timeline-step">
+                        <div class="step-icon" [class.done]="true">📝</div>
+                        <span class="step-label">Pedido</span>
+                      </div>
+                      <div class="timeline-step">
+                        <div class="step-icon" [class.done]="pedido.estadoPedido === 'EnProceso' || pedido.estadoPedido === 'Enviado' || pedido.estadoPedido === 'Entregado'"
+                        [class.active]="pedido.estadoPedido === 'EnProceso'">📦</div>
+                        <span class="step-label" [class.active]="pedido.estadoPedido === 'EnProceso'">En Proceso</span>
+                      </div>
+                      <div class="timeline-step">
+                        <div class="step-icon" [class.done]="pedido.estadoPedido === 'Enviado' || pedido.estadoPedido === 'Entregado'"
+                        [class.active]="pedido.estadoPedido === 'Enviado'">🚚</div>
+                        <span class="step-label" [class.active]="pedido.estadoPedido === 'Enviado'">Enviado</span>
+                      </div>
+                      <div class="timeline-step">
+                        <div class="step-icon" [class.done]="pedido.estadoPedido === 'Entregado'"
+                        [class.active]="pedido.estadoPedido === 'Entregado'">✅</div>
+                        <span class="step-label" [class.active]="pedido.estadoPedido === 'Entregado'">Entregado</span>
+                      </div>
+                    </div>
+                    <!-- Items del pedido -->
+                    <div class="order-items">
+                      @for (item of pedido.items; track item) {
+                        <div class="order-item">
+                          <div class="item-info">
+                            <strong>{{ item.nombreProducto }}</strong>
+                            <small>{{ item.codigoProducto }}{{ item.tallaProducto ? ' · Talla: ' + item.tallaProducto : '' }}</small>
+                          </div>
+                          <div class="item-details">
+                            <span>{{ item.cantidad }} x {{ formatearPrecio(item.precioUnitario) }}</span>
+                            <strong>{{ formatearPrecio(item.subtotal) }}</strong>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                    <!-- Resumen -->
+                    <div class="order-summary">
+                      <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>{{ formatearPrecio(pedido.subtotal) }}</span>
+                      </div>
+                      <div class="summary-row">
+                        <span>Envío</span>
+                        <span>{{ pedido.costoEnvio > 0 ? formatearPrecio(pedido.costoEnvio) : 'Gratis' }}</span>
+                      </div>
+                      <div class="summary-row total">
+                        <strong>Total</strong>
+                        <strong>{{ formatearPrecio(pedido.total) }}</strong>
+                      </div>
+                    </div>
+                    <!-- Info de pago -->
+                    <div class="order-footer">
+                      <div class="payment-info">
+                        <span>💳 {{ obtenerNombreMetodoPago(pedido.metodoPago) }}</span>
+                        <span>Estado de pago: {{ obtenerTextoEstadoPago(pedido.estadoPago) }}</span>
+                      </div>
+                      <div class="order-actions">
+                        <button class="btn-secondary btn-sm" (click)="verBoletaPedido(pedido)">Ver constancia</button>
+                        <button class="btn-primary btn-sm" (click)="descargarBoletaPedido(pedido)">Descargar constancia</button>
+                      </div>
+                    </div>
+                    @if (permiteAdjuntarComprobante(pedido)) {
+                      <app-payment-evidence [pedidoId]="pedido.id" [rechazado]="pedido.estadoPago === 'Rechazado'"
+                        (enviado)="confirmarComprobante(pedido)" />
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Modal boleta de pedido -->
+      @if (mostrarModalBoleta) {
+        <div class="modal-overlay" (click)="cerrarModalBoleta()">
+          <div class="modal-card" nsFocusDialog aria-label="Constancia de pedido" (dismiss)="cerrarModalBoleta()" (click)="$event.stopPropagation()">
+            <div class="modal-head">
+              <h3>Constancia del pedido #{{ pedidoBoleta?.numeroPedido }}</h3>
+              <button aria-label="Cerrar constancia" class="btn-close-modal" (click)="cerrarModalBoleta()">✕</button>
+            </div>
+            <div class="modal-body">
+              @if (cargandoBoleta) {
+                <div class="loading">Cargando boleta...</div>
+              }
+              @if (!cargandoBoleta && boletaError) {
+                <div class="error-box" role="alert">{{ boletaError }} <button class="ns-button" (click)="pedidoBoleta && verBoletaPedido(pedidoBoleta)">Reintentar</button></div>
+              }
+              @if (!cargandoBoleta && !boletaError) {
+                <div class="boleta-box">
+                  <pre>{{ contenidoBoleta }}</pre>
+                </div>
+              }
+            </div>
+            <div class="modal-actions">
+              <button class="btn-secondary" (click)="cerrarModalBoleta()">Cerrar</button>
+              <button class="btn-primary" [disabled]="!boletaBlob" (click)="descargarBoletaActual()">Descargar</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Mi Perfil -->
+      @if (pestanaActiva === 'perfil') {
+        <div class="tab-content">
+          <div class="tab-header">
+            <h2>Mi Perfil</h2>
+
+            @if (!editandoPerfil) {
+              <button class="btn-secondary" (click)="alternarEditarPerfil()">
+                Editar Perfil
+              </button>
+            }
+          </div>
+                      @if (errorPerfil) { <p id="error-perfil" tabindex="-1" role="alert" class="ns-error">{{ errorPerfil }}</p> }
+            @if (mensajePerfil) { <p role="status">{{ mensajePerfil }}</p> }
+          <div class="profile-content">
+            <div class="profile-section">
+              <h3>Información Personal</h3>
+              @if (!editandoPerfil) {
+                <div class="form-group">
+                  <label>Nombre Completo</label>
+                  <p>{{ cliente?.nombreCompleto }}</p>
+                </div>
+              }
+              @if (editandoPerfil) {
+                <div class="form-group">
+                  <label for="account-campo-1">Nombre Completo</label>
+                  <input id="account-campo-1" [disabled]="guardandoPerfil" maxlength="100" type="text" [(ngModel)]="formularioPerfil.nombreCompleto" />
+                </div>
+              }
+              <div class="form-group">
+                <label>Correo Electrónico</label>
+                <p>{{ cliente?.correo }}</p>
+                <small>El correo no se puede modificar</small>
+              </div>
+              @if (!editandoPerfil) {
+                <div class="form-group">
+                  <label>Teléfono</label>
+                  <p>{{ cliente?.telefono || 'No especificado' }}</p>
+                </div>
+              }
+              @if (editandoPerfil) {
+                <div class="form-group">
+                  <label for="account-campo-2">Teléfono</label>
+                  <input id="account-campo-2" [disabled]="guardandoPerfil" maxlength="9" type="tel" [(ngModel)]="formularioPerfil.telefono" />
+                </div>
+              }
+              @if (!editandoPerfil) {
+                <div class="form-group">
+                  <label>Documento de Identidad</label>
+                  <p>{{ cliente?.numeroDocumento || 'No especificado' }}</p>
+                </div>
+              }
+              @if (editandoPerfil) {
+                <div class="form-group">
+                  <label for="account-campo-3">Documento de Identidad</label>
+                  <input id="account-campo-3" [disabled]="guardandoPerfil" maxlength="11" type="text" [(ngModel)]="formularioPerfil.numeroDocumento" />
+                </div>
+              }
+            </div>
+            <div class="profile-section">
+              <h3>Dirección de Envío</h3>
+              @if (!editandoPerfil) {
+                <div class="form-group">
+                  <label>Dirección</label>
+                  <p>{{ cliente?.direccion || 'No especificada' }}</p>
+                </div>
+              }
+              @if (editandoPerfil) {
+                <div class="form-group">
+                  <label for="account-campo-4">Dirección</label>
+                  <input id="account-campo-4" [disabled]="guardandoPerfil" maxlength="200" type="text" [(ngModel)]="formularioPerfil.direccion" />
+                </div>
+              }
+              @if (!editandoPerfil) {
+                <div class="form-group">
+                  <label>Ciudad</label>
+                  <p>{{ cliente?.ciudad || 'No especificada' }}</p>
+                </div>
+              }
+              @if (editandoPerfil) {
+                <div class="form-group">
+                  <label for="account-campo-5">Ciudad</label>
+                  <input id="account-campo-5" [disabled]="guardandoPerfil" maxlength="80" type="text" [(ngModel)]="formularioPerfil.ciudad" />
+                </div>
+              }
+              @if (!editandoPerfil) {
+                <div class="form-group">
+                  <label>Distrito</label>
+                  <p>{{ cliente?.distrito || 'No especificado' }}</p>
+                </div>
+              }
+              @if (editandoPerfil) {
+                <div class="form-group">
+                  <label for="account-campo-6">Distrito</label>
+                  <input id="account-campo-6" [disabled]="guardandoPerfil" maxlength="80" type="text" [(ngModel)]="formularioPerfil.distrito" />
+                </div>
+              }
+            </div>
+            @if (editandoPerfil) {
+              <div class="profile-actions">
+                <button class="btn-secondary" (click)="alternarEditarPerfil()">Cancelar</button>
+                <button class="btn-primary" (click)="guardarPerfil()" [disabled]="guardandoPerfil">
+                  {{ guardandoPerfil ? 'Guardando...' : 'Guardar Cambios' }}
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Configuración -->
+      @if (pestanaActiva === 'configuracion') {
+        <div class="tab-content">
+          <div class="tab-header">
+            <h2>Configuración</h2>
+          </div>
+          <div class="settings-content">
+            <div class="settings-section">
+              <h3>Cuenta</h3>
+              @if (cliente) {
+                <p>Miembro desde: {{ formatearFecha(cliente.creadoEn) }}</p>
+              }
+              <p>Estado de email: {{ cliente?.correoVerificado ? 'Verificado' : 'No verificado' }}</p>
+            </div>
+            <div class="settings-section">
+              <h3>Seguridad</h3>
+              <p>Para cambiar tu contraseña, utiliza la opción "Olvidé mi contraseña" en la página de inicio de sesión.</p>
+            </div>
+            <div class="settings-section"><h3>Ayuda con tu cuenta</h3><a routerLink="/contact">Contactar con NobleStep</a></div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

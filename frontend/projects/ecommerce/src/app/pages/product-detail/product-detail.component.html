@@ -1,0 +1,21 @@
+<div class="ns-shell product-page">
+  <nav class="product-breadcrumb" aria-label="Ruta de navegación"><button type="button" class="back-to-catalog" (click)="regresar()">Volver a la colección</button><span aria-hidden="true">/</span><span>{{ producto?.nombre || 'Producto' }}</span></nav>
+  @if (cargando) { <div class="ns-state" role="status">Preparando los detalles del producto…</div> }
+  @if (error) { <div class="ns-state" role="alert"><h1>No pudimos cargar este producto</h1><button class="ns-button" (click)="cargarProducto(productoId)">Reintentar</button></div> }
+  @if (producto && !cargando && !error) {
+    <main class="product-layout">
+      <div class="product-gallery"><img class="main-product-image" [src]="imagenProducto(producto)" [alt]="producto.urlImagen ? producto.nombre : 'Imagen referencial de calzado'" width="800" height="900" fetchpriority="high" (error)="$any($event.target).src='/logo.svg'">@if (!producto.urlImagen) { <p class="photo-note">Imagen referencial. Fotografía del producto pendiente.</p> }</div>
+      <section class="product-details" aria-labelledby="product-title"><p class="ns-eyebrow">{{ producto.marca }}</p><h1 id="product-title">{{ producto.nombre }}</h1><p class="product-code">Referencia {{ producto.codigo || 'por asignar' }}</p>
+        <div class="detail-price"><strong>S/ {{ producto.precioVenta | number:'1.2-2' }}</strong>@if (producto.precioVenta < producto.precio) { <del>S/ {{ producto.precio | number:'1.2-2' }}</del> }</div>
+        <p class="product-description">{{ producto.descripcion }}</p>
+        <fieldset class="sizes"><legend>Selecciona tu talla</legend><div class="size-options">@for (talla of producto.tallas; track talla.varianteId) { <button type="button" class="size-chip" [class.selected]="esTallaSeleccionada(talla.talla)" [attr.aria-pressed]="esTallaSeleccionada(talla.talla)" [disabled]="talla.stock <= 0" [attr.aria-label]="'Talla ' + talla.talla + (talla.stock <= 0 ? ', agotada' : '')" (click)="seleccionarTalla(talla.talla, talla.varianteId)">{{ talla.talla }}</button> }</div></fieldset>
+        <details class="sizing-help"><summary>¿Cómo elegir mi talla?</summary><p>Consulta la talla que usas en esta marca. La guía de medidas específica todavía está pendiente.</p><a routerLink="/contact">Consultar una medida</a></details>
+        <p class="availability" role="status">{{ obtenerStockSeleccionado() > 0 ? obtenerStockSeleccionado() + ' unidades disponibles' : 'Actualmente agotado' }}</p>
+        <div class="product-buy"><div class="quantity" aria-label="Cantidad"><button type="button" (click)="disminuirCantidad()" [disabled]="cantidad <= 1" aria-label="Reducir cantidad">−</button><output aria-live="polite">{{ cantidad }}</output><button type="button" (click)="aumentarCantidad()" [disabled]="cantidad >= obtenerStockSeleccionado()" aria-label="Aumentar cantidad">+</button></div><button type="button" class="ns-button ns-button-primary btn-add-cart" (click)="agregarAlCarrito()" [disabled]="!tallaSeleccionada || obtenerStockSeleccionado() <= 0">Añadir al carrito</button></div>
+        <a class="go-cart" routerLink="/cart">Ir a mi carrito →</a>
+        <div class="delivery-note"><strong>Entrega según tu distrito</strong><p>Consulta la cobertura y el costo de envío antes de confirmar tu pedido.</p></div>
+      </section>
+    </main>
+    @if (productosRelacionados.length) { <section class="related-products"><h2>También puede gustarte</h2><div>@for (relacionado of productosRelacionados; track relacionado.id) { <a [routerLink]="['/product', relacionado.id]">{{ relacionado.nombre }}<span>S/ {{ relacionado.precioVenta | number:'1.2-2' }}</span></a> }</div></section> }
+  }
+</div>

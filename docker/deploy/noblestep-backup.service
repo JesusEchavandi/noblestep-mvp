@@ -1,0 +1,10 @@
+[Unit]
+Description=NobleStep encrypted backup
+[Service]
+Type=oneshot
+User=noblestep-backup
+EnvironmentFile=/etc/noblestep/backup.env
+ExecStart=/opt/noblestep/docker/deploy/4_backup.sh
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077

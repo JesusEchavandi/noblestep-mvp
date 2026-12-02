@@ -1,0 +1,88 @@
+<div class="legal-page">
+  <div class="container">
+    <h1>Política de Privacidad</h1>
+    <p class="updated">Última actualización: Febrero 2026</p>
+
+    <section>
+      <h2>1. Información que Recopilamos</h2>
+      <p>En NobleStep recopilamos la siguiente información cuando realizas una compra o creas una cuenta:</p>
+      <ul>
+        <li><strong>Datos de identificación:</strong> Nombre completo, número de documento (DNI/CE).</li>
+        <li><strong>Datos de contacto:</strong> Correo electrónico, número de teléfono.</li>
+        <li><strong>Datos de envío:</strong> Dirección de entrega.</li>
+        <li><strong>Datos de transacción:</strong> Historial de pedidos, montos, productos adquiridos.</li>
+      </ul>
+      <p>No almacenamos datos de tarjetas de crédito ni información bancaria. Los pagos se procesan a través de pasarelas de pago seguras de terceros.</p>
+    </section>
+
+    <section>
+      <h2>2. Uso de la Información</h2>
+      <p>Utilizamos tu información personal para:</p>
+      <ul>
+        <li>Procesar y entregar tus pedidos.</li>
+        <li>Comunicarnos contigo sobre el estado de tus órdenes.</li>
+        <li>Brindarte soporte al cliente.</li>
+        <li>Enviarte información sobre promociones y novedades (solo si diste tu consentimiento).</li>
+        <li>Cumplir con obligaciones legales y regulatorias.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Protección de Datos</h2>
+      <p>Implementamos medidas de seguridad técnicas y organizativas para proteger tu información personal, incluyendo:</p>
+      <ul>
+        <li>Cifrado de contraseñas mediante algoritmo BCrypt.</li>
+        <li>Comunicaciones protegidas con TLS/HTTPS.</li>
+        <li>Acceso restringido a datos personales solo a personal autorizado.</li>
+        <li>Tokens de autenticación con tiempo de expiración limitado.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Compartición de Datos</h2>
+      <p>No vendemos, alquilamos ni compartimos tu información personal con terceros, excepto en los siguientes casos:</p>
+      <ul>
+        <li>Empresas de mensajería para la entrega de pedidos.</li>
+        <li>Pasarelas de pago para procesar transacciones.</li>
+        <li>Cuando sea requerido por ley o autoridad competente.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Tus Derechos (Ley N° 29733)</h2>
+      <p>De acuerdo con la Ley de Protección de Datos Personales del Perú, tienes derecho a:</p>
+      <ul>
+        <li><strong>Acceso:</strong> Conocer qué datos personales tenemos sobre ti.</li>
+        <li><strong>Rectificación:</strong> Corregir datos inexactos o incompletos.</li>
+        <li><strong>Cancelación:</strong> Solicitar la eliminación de tus datos personales.</li>
+        <li><strong>Oposición:</strong> Oponerte al tratamiento de tus datos para ciertos fines.</li>
+      </ul>
+      <p>Para ejercer estos derechos, escríbenos a <a routerLink="/contact">formulario de contacto</a>.</p>
+    </section>
+
+    <section>
+      <h2>6. Cookies</h2>
+      <p>Utilizamos almacenamiento local del navegador (localStorage) para mantener tu sesión activa y tu carrito de compras. No utilizamos cookies de seguimiento de terceros.</p>
+    </section>
+
+    <section>
+      <h2>7. Cambios en esta Política</h2>
+      <p>Nos reservamos el derecho de actualizar esta política de privacidad. Los cambios serán publicados en esta misma página con la fecha de última actualización.</p>
+    </section>
+
+    <section>
+      <h2>8. Contacto</h2>
+      <p>Si tienes preguntas sobre nuestra política de privacidad, contáctanos:</p>
+      <ul>
+        @if (negocio.correo) { <li>Correo: <a [href]="'mailto:' + negocio.correo">{{ negocio.correo }}</a></li> }
+        <li>Consulta: <a routerLink="/contact">formulario de contacto</a></li>
+
+        @if (negocio.direccion) { <li>Dirección: {{ negocio.direccion }}</li> }
+      </ul>
+    </section>
+
+    <div class="back-link">
+      <a routerLink="/">← Volver al inicio</a>
+    </div>
+  </div>
+</div>

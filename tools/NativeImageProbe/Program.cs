@@ -1,0 +1,12 @@
+using NobleStep.Api.Services;
+using SkiaSharp;
+using var bitmap = new SKBitmap(2, 2);
+bitmap.Erase(SKColors.White);
+using var image = SKImage.FromBitmap(bitmap);
+using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
+var input = encoded.ToArray().Concat("remove-appended-test-payload"u8.ToArray()).ToArray();
+var result = ImagenPrivada.Recodificar(input) ?? throw new InvalidOperationException("Native image decode failed.");
+if (result.Contenido.AsSpan().IndexOf("remove-appended-test-payload"u8) >= 0) throw new InvalidOperationException("Appended content survived.");
+using var clean = SKBitmap.Decode(result.Contenido);
+if (clean.Width != 2 || clean.Height != 2 || result.TipoContenido != "image/png") throw new InvalidOperationException("Pixel dimensions changed.");
+Console.WriteLine("Recodificación nativa correcta; dimensiones preservadas y contenido añadido eliminado.");

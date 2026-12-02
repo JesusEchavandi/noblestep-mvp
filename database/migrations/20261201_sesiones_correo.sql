@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS sesiones_correo (
+ Id bigint NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ ClienteId int NOT NULL,
+ Tipo varchar(20) NOT NULL,
+ Correo varchar(100) NOT NULL,
+ Nombre varchar(100) NOT NULL,
+ TokenProtegido text NULL,
+ TokenHash varchar(64) NULL,
+ VenceUtc datetime(6) NULL,
+ CreadaUtc datetime(6) NOT NULL,
+ DisponibleUtc datetime(6) NOT NULL,
+ Intentos int NOT NULL,
+ EnviadaUtc datetime(6) NULL,
+ AgotadaUtc datetime(6) NULL,
+ LeaseId varchar(36) NULL,
+ LeaseExpiraUtc datetime(6) NULL,
+ KEY IX_sesiones_correo_ClienteId (ClienteId),
+ KEY IX_sesiones_correo_pendientes (EnviadaUtc,AgotadaUtc,DisponibleUtc),
+ CONSTRAINT FK_sesiones_correo_clientes FOREIGN KEY (ClienteId) REFERENCES clientes_ecommerce(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
